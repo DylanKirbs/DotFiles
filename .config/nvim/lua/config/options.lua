@@ -4,3 +4,6 @@
 
 vim.opt.title = true
 vim.opt.titlestring = "%{fnamemodify(getcwd(), ':t')} - Nvim"
+
+vim.opt.list = true
+vim.opt.listchars = { trail = "·", tab = "» " }
