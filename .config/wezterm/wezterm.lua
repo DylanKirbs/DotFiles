@@ -1,8 +1,17 @@
 local wezterm = require("wezterm")
 local act = wezterm.action
-local config = {}
+local mux = wezterm.mux
+local config = wezterm.config_builder()
 
+-- Start zsh as the default shell
 config.default_prog = { "/usr/bin/env", "zsh", "-l" }
+
+-- Configure a unix domain and attach to it by default
+config.unix_domains = {
+	{
+		name = "unix",
+	},
+}
 
 config.window_padding = {
 	left = 0,
@@ -16,6 +25,13 @@ config.color_scheme = "Molokai"
 
 -- config.hide_tab_bar_if_only_one_tab = true
 config.use_fancy_tab_bar = false
+config.pane_focus_follows_mouse = true
+
+config.leader = {
+	key = "a",
+	mods = "CTRL",
+	timeout_milliseconds = 2000,
+}
 
 config.key_tables = {
 	resize_pane = {
@@ -38,12 +54,29 @@ config.key_tables = {
 }
 
 config.keys = {
+	-- Pane Management
 	{ key = "_", mods = "SHIFT|CTRL", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
 	{ key = "|", mods = "SHIFT|CTRL", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
+	{ key = "r", mods = "CTRL|SHIFT", action = act.ActivateKeyTable({ name = "resize_pane", one_shot = false }) },
+	-- Muxing
+	{ key = "a", mods = "LEADER", action = act.ShowLauncherArgs({ flags = "FUZZY|DOMAINS" }) },
+	{ key = "d", mods = "LEADER", action = act.DetachDomain("CurrentPaneDomain") },
 	{
-		key = "r",
-		mods = "CTRL|SHIFT",
-		action = act.ActivateKeyTable({ name = "resize_pane", one_shot = false }),
+		key = "s",
+		mods = "LEADER",
+		action = act.ShowLauncherArgs({ flags = "FUZZY|WORKSPACES" }),
+	},
+	{
+		key = "$",
+		mods = "LEADER|SHIFT",
+		action = act.PromptInputLine({
+			description = "Enter new name for session",
+			action = wezterm.action_callback(function(window, pane, line)
+				if line then
+					mux.rename_workspace(window:mux_window():get_workspace(), line)
+				end
+			end),
+		}),
 	},
 }
 
