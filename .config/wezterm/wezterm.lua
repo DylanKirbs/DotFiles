@@ -3,6 +3,8 @@ local act = wezterm.action
 local mux = wezterm.mux
 local config = wezterm.config_builder()
 
+config.enable_wayland = false
+
 -- Start zsh as the default shell
 config.default_prog = { "/usr/bin/env", "zsh", "-l" }
 
